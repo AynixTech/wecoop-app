@@ -6,6 +6,7 @@ import '../screens/profilo/change_password_screen.dart';
 import '../screens/annunci/annunci_screen.dart';
 import '../screens/eventi/evento_detail_screen.dart';
 import '../screens/servizi/studiare_in_italia_screen.dart';
+import '../screens/live/live_lobby_screen.dart';
 
 class DeepLinkHandler {
   /// Naviga alla schermata corretta in base all'URI
@@ -34,6 +35,21 @@ class DeepLinkHandler {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => EventoDetailScreen(eventoId: id),
+          ),
+        );
+        return;
+      }
+    }
+
+    // WeCoop Live / Assemblee: /live/<slug>?k=<invite>
+    if (path.startsWith('/live/')) {
+      final parts = path.split('/').where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        final slug = parts[1];
+        final invite = queryParams['k'] ?? '';
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => LiveLobbyScreen(slug: slug, invite: invite),
           ),
         );
         return;

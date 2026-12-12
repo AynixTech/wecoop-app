@@ -886,9 +886,26 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
     );
   }
 
+  String _bankTransferStatusLabel(BankTransferRequest bt) {
+    final l10n = AppLocalizations.of(context);
+    final key = switch (bt.stato) {
+      'in_attesa_pagamento' => 'bankTransferStatusAwaiting',
+      'contabile_in_verifica' => 'bankTransferStatusContabileReview',
+      'pagamento_parziale' => 'bankTransferStatusPartial',
+      'pagamento_confermato' => 'bankTransferStatusConfirmed',
+      'annullata' => 'bankTransferStatusCancelled',
+      _ => null,
+    };
+    if (key != null) {
+      return l10n?.translate(key) ?? bt.statoReadable;
+    }
+    return bt.statoReadable;
+  }
+
   Widget _buildBankTransferPanel(BankTransferRequest bt) {
     final snap = bt.bankSnapshot;
     final l10n = AppLocalizations.of(context);
+    final t = (String key) => l10n?.translate(key) ?? key;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -896,12 +913,13 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l10n?.translate('bankTransferTitle') ?? 'Bonifico Bancario',
+              t('bankTransferTitle'),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              'Stato: ${bt.statoReadable}',
+              t('bankTransferStatusLabel')
+                  .replaceAll('{status}', _bankTransferStatusLabel(bt)),
               style: TextStyle(
                 color: Colors.grey.shade800,
                 fontWeight: FontWeight.w600,
@@ -909,26 +927,24 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Importo da versare: € ${bt.importo.toStringAsFixed(2)}',
+              t('bankTransferAmountDue')
+                  .replaceAll('{amount}', bt.importo.toStringAsFixed(2)),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             Text(
-              l10n?.translate('bankCoordinates') ?? 'Coordinate bancarie:',
+              t('bankCoordinates'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            _buildDetailRow('Beneficiario', snap.beneficiario),
-            _buildDetailRow('Banca', snap.istituto),
+            _buildDetailRow(t('bankTransferBeneficiary'), snap.beneficiario),
+            _buildDetailRow(t('bankTransferBank'), snap.istituto),
             _buildCopyRow('IBAN', snap.iban),
-            _buildDetailRow('BIC/SWIFT', snap.bic),
-            _buildCopyRow(
-              l10n?.translate('paymentPurpose') ?? 'Causale',
-              bt.causale,
-            ),
+            _buildDetailRow(t('bankTransferBic'), snap.bic),
+            _buildCopyRow(t('bankTransferPurpose'), bt.causale),
             const SizedBox(height: 12),
             Text(
-              'Una volta effettuato il bonifico, carica la contabile (PDF, JPG o PNG). Il pagamento sarà confermato dopo la verifica dell\'accredito.',
+              t('bankTransferInstructions'),
               style: TextStyle(height: 1.4, color: Colors.grey.shade700),
             ),
             if (bt.contabileDocumentId != null) ...[
@@ -939,9 +955,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
                   color: Colors.teal.shade50,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'Contabile già caricata. In attesa di verifica da parte di WECOOP.',
-                ),
+                child: Text(t('bankTransferContabileUploaded')),
               ),
             ],
             if (bt.canUploadContabile) ...[
@@ -959,8 +973,8 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
                     : const Icon(Icons.upload_file),
                 label: Text(
                   bt.contabileDocumentId != null
-                      ? 'Sostituisci contabile'
-                      : 'Carica contabile',
+                      ? t('bankTransferReplaceContabile')
+                      : t('bankTransferUploadContabile'),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00897B),
@@ -976,6 +990,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
   }
 
   Widget _buildCopyRow(String label, String value) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -992,13 +1007,18 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Copia',
+            tooltip: l10n?.translate('bankTransferCopy') ?? 'Copia',
             icon: const Icon(Icons.copy, size: 18),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: value));
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$label copiato')),
+                SnackBar(
+                  content: Text(
+                    (l10n?.translate('bankTransferCopied') ?? '{label} copiato')
+                        .replaceAll('{label}', label),
+                  ),
+                ),
               );
             },
           ),
@@ -1010,6 +1030,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
   Future<void> _uploadContabile(BankTransferRequest bt) async {
     final pagamento = _pagamento;
     if (pagamento == null || _uploadingContabile) return;
+    final l10n = AppLocalizations.of(context);
 
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -1019,7 +1040,9 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
     if (result == null || result.files.isEmpty) return;
     final path = result.files.single.path;
     if (path == null || path.isEmpty) {
-      _showErrorDialog('File non valido.');
+      _showErrorDialog(
+        l10n?.translate('bankTransferInvalidFile') ?? 'File non valido.',
+      );
       return;
     }
 
@@ -1033,16 +1056,19 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
       if (!mounted) return;
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Contabile caricata. Il pagamento sarà confermato dopo la verifica.',
+              l10n?.translate('bankTransferContabileSuccess') ??
+                  'Contabile caricata. Il pagamento sarà confermato dopo la verifica.',
             ),
           ),
         );
         await _loadPagamento();
       } else {
         _showErrorDialog(
-          res['message']?.toString() ?? 'Errore nel caricamento della contabile.',
+          res['message']?.toString() ??
+              (l10n?.translate('bankTransferContabileError') ??
+                  'Errore nel caricamento della contabile.'),
         );
       }
     } finally {

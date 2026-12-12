@@ -943,6 +943,30 @@ class AppLocalizations {
       'cannotLoadAppointments': 'Impossibile caricare gli appuntamenti.',
       'bankTransferTitle': 'Bonifico Bancario',
       'bankCoordinates': 'Coordinate bancarie:',
+      'bankTransferBeneficiary': 'Beneficiario',
+      'bankTransferBank': 'Banca',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': 'Causale',
+      'bankTransferAmountDue': 'Importo da versare: € {amount}',
+      'bankTransferStatusLabel': 'Stato: {status}',
+      'bankTransferInstructions':
+          'Una volta effettuato il bonifico, carica la contabile (PDF, JPG o PNG). Il pagamento sarà confermato dopo la verifica dell\'accredito.',
+      'bankTransferContabileUploaded':
+          'Contabile già caricata. In attesa di verifica da parte di WECOOP.',
+      'bankTransferUploadContabile': 'Carica contabile',
+      'bankTransferReplaceContabile': 'Sostituisci contabile',
+      'bankTransferCopy': 'Copia',
+      'bankTransferCopied': '{label} copiato',
+      'bankTransferContabileSuccess':
+          'Contabile caricata. Il pagamento sarà confermato dopo la verifica.',
+      'bankTransferContabileError':
+          'Errore nel caricamento della contabile.',
+      'bankTransferInvalidFile': 'File non valido.',
+      'bankTransferStatusAwaiting': 'In attesa di pagamento',
+      'bankTransferStatusContabileReview': 'Contabile ricevuta – In verifica',
+      'bankTransferStatusPartial': 'Pagamento parziale',
+      'bankTransferStatusConfirmed': 'Pagamento confermato',
+      'bankTransferStatusCancelled': 'Annullata',
       'sendEmail': 'Invia Email',
       'instructionsSent': 'Istruzioni inviate',
       'instructionsSentMessage':
@@ -2713,6 +2737,29 @@ class AppLocalizations {
       'cannotLoadAppointments': 'تعذر تحميل المواعيد.',
       'bankTransferTitle': 'تحويل مصرفي',
       'bankCoordinates': 'البيانات المصرفية:',
+      'bankTransferBeneficiary': 'المستفيد',
+      'bankTransferBank': 'البنك',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': 'سبب التحويل',
+      'bankTransferAmountDue': 'المبلغ المطلوب: € {amount}',
+      'bankTransferStatusLabel': 'الحالة: {status}',
+      'bankTransferInstructions':
+          'بعد إتمام التحويل، حمّل إيصال الدفع (PDF أو JPG أو PNG). سيتم تأكيد الدفع بعد التحقق من الإيداع.',
+      'bankTransferContabileUploaded':
+          'تم تحميل الإيصال بالفعل. في انتظار التحقق من WECOOP.',
+      'bankTransferUploadContabile': 'تحميل الإيصال',
+      'bankTransferReplaceContabile': 'استبدال الإيصال',
+      'bankTransferCopy': 'نسخ',
+      'bankTransferCopied': 'تم نسخ {label}',
+      'bankTransferContabileSuccess':
+          'تم تحميل الإيصال. سيتم تأكيد الدفع بعد التحقق.',
+      'bankTransferContabileError': 'خطأ أثناء تحميل الإيصال.',
+      'bankTransferInvalidFile': 'ملف غير صالح.',
+      'bankTransferStatusAwaiting': 'في انتظار الدفع',
+      'bankTransferStatusContabileReview': 'تم استلام الإيصال – قيد المراجعة',
+      'bankTransferStatusPartial': 'دفع جزئي',
+      'bankTransferStatusConfirmed': 'تم تأكيد الدفع',
+      'bankTransferStatusCancelled': 'ملغاة',
       'sendEmail': 'إرسال بريد إلكتروني',
       'instructionsSent': 'تم إرسال التعليمات',
       'instructionsSentMessage': 'أرسلنا إليك بريدًا إلكترونيًا يحتوي على تعليمات التحويل المصرفي.',
@@ -4241,6 +4288,27 @@ class AppLocalizations {
       'cannotLoadAppointments': '无法加载预约。',
       'bankTransferTitle': '银行转账',
       'bankCoordinates': '银行账户信息：',
+      'bankTransferBeneficiary': '收款人',
+      'bankTransferBank': '银行',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': '转账备注',
+      'bankTransferAmountDue': '应付金额：€ {amount}',
+      'bankTransferStatusLabel': '状态：{status}',
+      'bankTransferInstructions':
+          '完成转账后，请上传回单（PDF、JPG 或 PNG）。款项将在入账核实后确认。',
+      'bankTransferContabileUploaded': '回单已上传。正在等待 WECOOP 核实。',
+      'bankTransferUploadContabile': '上传回单',
+      'bankTransferReplaceContabile': '更换回单',
+      'bankTransferCopy': '复制',
+      'bankTransferCopied': '已复制 {label}',
+      'bankTransferContabileSuccess': '回单已上传。款项将在核实后确认。',
+      'bankTransferContabileError': '上传回单时出错。',
+      'bankTransferInvalidFile': '文件无效。',
+      'bankTransferStatusAwaiting': '等待付款',
+      'bankTransferStatusContabileReview': '已收到回单 – 审核中',
+      'bankTransferStatusPartial': '部分付款',
+      'bankTransferStatusConfirmed': '付款已确认',
+      'bankTransferStatusCancelled': '已取消',
       'sendEmail': '发送邮件',
       'instructionsSent': '说明已发送',
       'instructionsSentMessage': '我们已通过电子邮件向您发送了转账说明。',
@@ -5731,6 +5799,29 @@ class AppLocalizations {
       'cannotLoadAppointments': 'Unable to load appointments.',
       'bankTransferTitle': 'Bank Transfer',
       'bankCoordinates': 'Bank details:',
+      'bankTransferBeneficiary': 'Beneficiary',
+      'bankTransferBank': 'Bank',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': 'Payment reference',
+      'bankTransferAmountDue': 'Amount due: € {amount}',
+      'bankTransferStatusLabel': 'Status: {status}',
+      'bankTransferInstructions':
+          'After making the transfer, upload the receipt (PDF, JPG or PNG). Payment will be confirmed after the credit is verified.',
+      'bankTransferContabileUploaded':
+          'Receipt already uploaded. Waiting for WECOOP verification.',
+      'bankTransferUploadContabile': 'Upload receipt',
+      'bankTransferReplaceContabile': 'Replace receipt',
+      'bankTransferCopy': 'Copy',
+      'bankTransferCopied': '{label} copied',
+      'bankTransferContabileSuccess':
+          'Receipt uploaded. Payment will be confirmed after verification.',
+      'bankTransferContabileError': 'Error uploading the receipt.',
+      'bankTransferInvalidFile': 'Invalid file.',
+      'bankTransferStatusAwaiting': 'Awaiting payment',
+      'bankTransferStatusContabileReview': 'Receipt received – Under review',
+      'bankTransferStatusPartial': 'Partial payment',
+      'bankTransferStatusConfirmed': 'Payment confirmed',
+      'bankTransferStatusCancelled': 'Cancelled',
       'sendEmail': 'Send Email',
       'instructionsSent': 'Instructions sent',
       'instructionsSentMessage':
@@ -7361,7 +7452,30 @@ class AppLocalizations {
       'networkUnavailableRetry': 'Network erreur. Veuillez réessayer plus tard.',
       'cannotLoadAppointments': 'Impossible de load rendez-vous.',
       'bankTransferTitle': 'Virement bancaire',
-      'bankCoordinates': 'Bank détails:',
+      'bankCoordinates': 'Coordonnées bancaires :',
+      'bankTransferBeneficiary': 'Bénéficiaire',
+      'bankTransferBank': 'Banque',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': 'Libellé',
+      'bankTransferAmountDue': 'Montant à verser : € {amount}',
+      'bankTransferStatusLabel': 'Statut : {status}',
+      'bankTransferInstructions':
+          'Après le virement, téléversez le reçu (PDF, JPG ou PNG). Le paiement sera confirmé après vérification du crédit.',
+      'bankTransferContabileUploaded':
+          'Reçu déjà téléversé. En attente de vérification par WECOOP.',
+      'bankTransferUploadContabile': 'Téléverser le reçu',
+      'bankTransferReplaceContabile': 'Remplacer le reçu',
+      'bankTransferCopy': 'Copier',
+      'bankTransferCopied': '{label} copié',
+      'bankTransferContabileSuccess':
+          'Reçu téléversé. Le paiement sera confirmé après vérification.',
+      'bankTransferContabileError': 'Erreur lors du téléversement du reçu.',
+      'bankTransferInvalidFile': 'Fichier non valide.',
+      'bankTransferStatusAwaiting': 'En attente de paiement',
+      'bankTransferStatusContabileReview': 'Reçu reçu – En vérification',
+      'bankTransferStatusPartial': 'Paiement partiel',
+      'bankTransferStatusConfirmed': 'Paiement confirmé',
+      'bankTransferStatusCancelled': 'Annulée',
       'sendEmail': 'Envoyer un e-mail',
       'instructionsSent': 'Instructions envoyé',
       'instructionsSentMessage': 'Nous avez envoyé vous un e-mail avec le virement bancaire instructions.',
@@ -9847,6 +9961,29 @@ class AppLocalizations {
       'catAltro': 'Otro',
       'bankCoordinates': 'Coordenadas bancarias:',
       'bankTransferTitle': 'Transferencia bancaria',
+      'bankTransferBeneficiary': 'Beneficiario',
+      'bankTransferBank': 'Banco',
+      'bankTransferBic': 'BIC/SWIFT',
+      'bankTransferPurpose': 'Concepto',
+      'bankTransferAmountDue': 'Importe a pagar: € {amount}',
+      'bankTransferStatusLabel': 'Estado: {status}',
+      'bankTransferInstructions':
+          'Una vez realizado el pago, sube el comprobante (PDF, JPG o PNG). El pago se confirmará tras verificar el ingreso.',
+      'bankTransferContabileUploaded':
+          'Comprobante ya subido. Pendiente de verificación por WECOOP.',
+      'bankTransferUploadContabile': 'Subir comprobante',
+      'bankTransferReplaceContabile': 'Sustituir comprobante',
+      'bankTransferCopy': 'Copiar',
+      'bankTransferCopied': '{label} copiado',
+      'bankTransferContabileSuccess':
+          'Comprobante subido. El pago se confirmará tras la verificación.',
+      'bankTransferContabileError': 'Error al subir el comprobante.',
+      'bankTransferInvalidFile': 'Archivo no válido.',
+      'bankTransferStatusAwaiting': 'En espera de pago',
+      'bankTransferStatusContabileReview': 'Comprobante recibido – En verificación',
+      'bankTransferStatusPartial': 'Pago parcial',
+      'bankTransferStatusConfirmed': 'Pago confirmado',
+      'bankTransferStatusCancelled': 'Anulada',
       'clarificationsAndConsulting': 'Aclaraciones y Consultoría',
       'clarificationsAndConsultingDesc':
           'Asesoramiento fiscal sobre deducciones, devoluciones de IVA y regímenes fiscales',
@@ -10099,6 +10236,14 @@ class AppLocalizations {
   String get paymentNotFound => translate('paymentNotFound');
   String get bankTransferTitle => translate('bankTransferTitle');
   String get bankCoordinates => translate('bankCoordinates');
+  String get bankTransferBeneficiary => translate('bankTransferBeneficiary');
+  String get bankTransferBank => translate('bankTransferBank');
+  String get bankTransferBic => translate('bankTransferBic');
+  String get bankTransferPurpose => translate('bankTransferPurpose');
+  String get bankTransferUploadContabile =>
+      translate('bankTransferUploadContabile');
+  String get bankTransferReplaceContabile =>
+      translate('bankTransferReplaceContabile');
   String get sendEmail => translate('sendEmail');
   String get instructionsSent => translate('instructionsSent');
   String get instructionsSentMessage => translate('instructionsSentMessage');

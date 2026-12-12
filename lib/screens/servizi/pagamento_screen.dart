@@ -253,16 +253,24 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
         paymentId: pagamento.id,
       );
 
-      AppLogger.d('✅ Client Secret ricevuto: ${intent != null ? "OK" : "NULL"}');
+      AppLogger.d(
+        '✅ Client Secret ricevuto: ${intent.clientSecret != null ? "OK" : "NULL"}',
+      );
 
       if (!mounted) return;
       _dismissStripeLoadingDialog();
       await Future<void>.delayed(const Duration(milliseconds: 220));
       if (!mounted) return;
 
-      if (intent == null) {
+      final clientSecret = intent.clientSecret;
+      if (clientSecret == null || clientSecret.isEmpty) {
+        final l10n = AppLocalizations.of(context);
+        final codeKey = PagamentoService.bankTransferErrorL10nKey(
+          intent.errorCode,
+        );
         _showErrorDialog(
-          AppLocalizations.of(context)!.translate('paymentCreateFailed'),
+          (codeKey != null ? l10n?.translate(codeKey) : null) ??
+              l10n!.translate('paymentCreateFailed'),
         );
         return;
       }
@@ -271,7 +279,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
 
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
-          paymentIntentClientSecret: intent.clientSecret,
+          paymentIntentClientSecret: clientSecret,
           merchantDisplayName: 'WECOOP APS',
           style: ThemeMode.system,
           appearance: const PaymentSheetAppearance(
@@ -888,18 +896,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
 
   String _bankTransferStatusLabel(BankTransferRequest bt) {
     final l10n = AppLocalizations.of(context);
-    final key = switch (bt.stato) {
-      'in_attesa_pagamento' => 'bankTransferStatusAwaiting',
-      'contabile_in_verifica' => 'bankTransferStatusContabileReview',
-      'pagamento_parziale' => 'bankTransferStatusPartial',
-      'pagamento_confermato' => 'bankTransferStatusConfirmed',
-      'annullata' => 'bankTransferStatusCancelled',
-      _ => null,
-    };
-    if (key != null) {
-      return l10n?.translate(key) ?? bt.statoReadable;
-    }
-    return bt.statoReadable;
+    return l10n?.translate(bt.statoL10nKey) ?? bt.statoReadable;
   }
 
   Widget _buildBankTransferPanel(BankTransferRequest bt) {
@@ -1065,8 +1062,12 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
         );
         await _loadPagamento();
       } else {
+        final codeKey = PagamentoService.bankTransferErrorL10nKey(
+          res['code']?.toString(),
+        );
         _showErrorDialog(
-          res['message']?.toString() ??
+          (codeKey != null ? l10n?.translate(codeKey) : null) ??
+              res['message']?.toString() ??
               (l10n?.translate('bankTransferContabileError') ??
                   'Errore nel caricamento della contabile.'),
         );

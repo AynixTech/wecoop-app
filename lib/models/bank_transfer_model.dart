@@ -96,6 +96,25 @@ class BankTransferRequest {
   bool get canUploadContabile =>
       isAwaitingPayment || isContabileInVerifica || isPartial;
 
+  /// Chiave l10n APP per lo stato (usare con AppLocalizations.translate).
+  String get statoL10nKey {
+    switch (stato) {
+      case 'in_attesa_pagamento':
+        return 'bankTransferStatusAwaiting';
+      case 'contabile_in_verifica':
+        return 'bankTransferStatusContabileReview';
+      case 'pagamento_parziale':
+        return 'bankTransferStatusPartial';
+      case 'pagamento_confermato':
+        return 'bankTransferStatusConfirmed';
+      case 'annullata':
+        return 'bankTransferStatusCancelled';
+      default:
+        return 'bankTransferStatusAwaiting';
+    }
+  }
+
+  /// Fallback IT (preferire [statoL10nKey] in UI).
   String get statoReadable {
     if (statoLabel != null && statoLabel!.isNotEmpty) return statoLabel!;
     switch (stato) {

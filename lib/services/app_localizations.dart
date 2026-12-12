@@ -967,6 +967,19 @@ class AppLocalizations {
       'bankTransferStatusPartial': 'Pagamento parziale',
       'bankTransferStatusConfirmed': 'Pagamento confermato',
       'bankTransferStatusCancelled': 'Annullata',
+      'bankTransferErrRequired':
+          'Per questo pagamento è richiesta la modalità bonifico. Usa le coordinate in app e carica la contabile.',
+      'bankTransferErrNoPractice':
+          'Questo pagamento non è collegato a una pratica.',
+      'bankTransferErrNoRequest':
+          'Nessuna richiesta di bonifico attiva per questo pagamento.',
+      'bankTransferErrCancelled': 'La richiesta di bonifico è stata annullata.',
+      'bankTransferErrAlreadyConfirmed': 'Il pagamento è già stato confermato.',
+      'bankTransferErrFileMissing': 'Seleziona un file da caricare.',
+      'bankTransferErrFileFormat':
+          'Formato non supportato. Carica un file PDF, JPG o PNG.',
+      'bankTransferErrStorage': 'Upload non disponibile. Riprova più tardi.',
+      'bankTransferErrConnection': 'Errore di connessione. Riprova.',
       'sendEmail': 'Invia Email',
       'instructionsSent': 'Istruzioni inviate',
       'instructionsSentMessage':
@@ -2760,6 +2773,17 @@ class AppLocalizations {
       'bankTransferStatusPartial': 'دفع جزئي',
       'bankTransferStatusConfirmed': 'تم تأكيد الدفع',
       'bankTransferStatusCancelled': 'ملغاة',
+      'bankTransferErrRequired':
+          'يتطلب هذا الدفع التحويل المصرفي. استخدم البيانات في التطبيق وحمّل الإيصال.',
+      'bankTransferErrNoPractice': 'هذا الدفع غير مرتبط بمعاملة.',
+      'bankTransferErrNoRequest': 'لا يوجد طلب تحويل نشط لهذا الدفع.',
+      'bankTransferErrCancelled': 'تم إلغاء طلب التحويل المصرفي.',
+      'bankTransferErrAlreadyConfirmed': 'تم تأكيد الدفع بالفعل.',
+      'bankTransferErrFileMissing': 'يرجى اختيار ملف للتحميل.',
+      'bankTransferErrFileFormat':
+          'تنسيق غير مدعوم. حمّل ملف PDF أو JPG أو PNG.',
+      'bankTransferErrStorage': 'التحميل غير متاح. أعد المحاولة لاحقًا.',
+      'bankTransferErrConnection': 'خطأ في الاتصال. أعد المحاولة.',
       'sendEmail': 'إرسال بريد إلكتروني',
       'instructionsSent': 'تم إرسال التعليمات',
       'instructionsSentMessage': 'أرسلنا إليك بريدًا إلكترونيًا يحتوي على تعليمات التحويل المصرفي.',
@@ -4309,6 +4333,15 @@ class AppLocalizations {
       'bankTransferStatusPartial': '部分付款',
       'bankTransferStatusConfirmed': '付款已确认',
       'bankTransferStatusCancelled': '已取消',
+      'bankTransferErrRequired': '此付款需银行转账。请在应用中使用账户信息并上传回单。',
+      'bankTransferErrNoPractice': '此付款未关联到案卷。',
+      'bankTransferErrNoRequest': '此付款没有有效的转账请求。',
+      'bankTransferErrCancelled': '银行转账请求已取消。',
+      'bankTransferErrAlreadyConfirmed': '付款已确认。',
+      'bankTransferErrFileMissing': '请选择要上传的文件。',
+      'bankTransferErrFileFormat': '不支持的格式。请上传 PDF、JPG 或 PNG 文件。',
+      'bankTransferErrStorage': '暂时无法上传。请稍后重试。',
+      'bankTransferErrConnection': '连接错误。请重试。',
       'sendEmail': '发送邮件',
       'instructionsSent': '说明已发送',
       'instructionsSentMessage': '我们已通过电子邮件向您发送了转账说明。',
@@ -5822,6 +5855,18 @@ class AppLocalizations {
       'bankTransferStatusPartial': 'Partial payment',
       'bankTransferStatusConfirmed': 'Payment confirmed',
       'bankTransferStatusCancelled': 'Cancelled',
+      'bankTransferErrRequired':
+          'This payment requires a bank transfer. Use the details in the app and upload the receipt.',
+      'bankTransferErrNoPractice': 'This payment is not linked to a case file.',
+      'bankTransferErrNoRequest':
+          'There is no active bank transfer request for this payment.',
+      'bankTransferErrCancelled': 'The bank transfer request was cancelled.',
+      'bankTransferErrAlreadyConfirmed': 'Payment has already been confirmed.',
+      'bankTransferErrFileMissing': 'Please select a file to upload.',
+      'bankTransferErrFileFormat':
+          'Unsupported format. Upload a PDF, JPG or PNG file.',
+      'bankTransferErrStorage': 'Upload unavailable. Please try again later.',
+      'bankTransferErrConnection': 'Connection error. Please try again.',
       'sendEmail': 'Send Email',
       'instructionsSent': 'Instructions sent',
       'instructionsSentMessage':
@@ -7476,6 +7521,20 @@ class AppLocalizations {
       'bankTransferStatusPartial': 'Paiement partiel',
       'bankTransferStatusConfirmed': 'Paiement confirmé',
       'bankTransferStatusCancelled': 'Annulée',
+      'bankTransferErrRequired':
+          'Ce paiement nécessite un virement bancaire. Utilisez les coordonnées dans l\'app et téléversez le reçu.',
+      'bankTransferErrNoPractice':
+          'Ce paiement n\'est pas lié à un dossier.',
+      'bankTransferErrNoRequest':
+          'Aucune demande de virement active pour ce paiement.',
+      'bankTransferErrCancelled': 'La demande de virement a été annulée.',
+      'bankTransferErrAlreadyConfirmed': 'Le paiement a déjà été confirmé.',
+      'bankTransferErrFileMissing': 'Veuillez sélectionner un fichier.',
+      'bankTransferErrFileFormat':
+          'Format non pris en charge. Téléversez un fichier PDF, JPG ou PNG.',
+      'bankTransferErrStorage':
+          'Téléversement indisponible. Réessayez plus tard.',
+      'bankTransferErrConnection': 'Erreur de connexion. Réessayez.',
       'sendEmail': 'Envoyer un e-mail',
       'instructionsSent': 'Instructions envoyé',
       'instructionsSentMessage': 'Nous avez envoyé vous un e-mail avec le virement bancaire instructions.',
@@ -9984,6 +10043,21 @@ class AppLocalizations {
       'bankTransferStatusPartial': 'Pago parcial',
       'bankTransferStatusConfirmed': 'Pago confirmado',
       'bankTransferStatusCancelled': 'Anulada',
+      'bankTransferErrRequired':
+          'Este pago requiere transferencia bancaria. Usa los datos en la app y sube el comprobante.',
+      'bankTransferErrNoPractice':
+          'Este pago no está vinculado a un expediente.',
+      'bankTransferErrNoRequest':
+          'No hay una solicitud de transferencia activa para este pago.',
+      'bankTransferErrCancelled':
+          'La solicitud de transferencia fue anulada.',
+      'bankTransferErrAlreadyConfirmed': 'El pago ya fue confirmado.',
+      'bankTransferErrFileMissing': 'Selecciona un archivo para subir.',
+      'bankTransferErrFileFormat':
+          'Formato no compatible. Sube un archivo PDF, JPG o PNG.',
+      'bankTransferErrStorage':
+          'La carga no está disponible. Inténtalo más tarde.',
+      'bankTransferErrConnection': 'Error de conexión. Inténtalo de nuevo.',
       'clarificationsAndConsulting': 'Aclaraciones y Consultoría',
       'clarificationsAndConsultingDesc':
           'Asesoramiento fiscal sobre deducciones, devoluciones de IVA y regímenes fiscales',

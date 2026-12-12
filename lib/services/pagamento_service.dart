@@ -339,8 +339,13 @@ class PagamentoService {
   /// Crea Payment Intent Stripe (backend).
   /// POST /create-payment-intent — l'importo lo decide solo il server.
   /// Ritorna clientSecret + paymentIntentId (mai salvare il secret come transaction_id).
-  static Future<({String clientSecret, String? paymentIntentId})?>
-      creaStripePaymentIntent({
+  /// In caso di errore: clientSecret null + eventuale [errorCode] (es. BANK_TRANSFER_REQUIRED).
+  static Future<
+      ({
+        String? clientSecret,
+        String? paymentIntentId,
+        String? errorCode,
+      })> creaStripePaymentIntent({
     required int paymentId,
   }) async {
     try {
@@ -376,7 +381,11 @@ class PagamentoService {
 
         if (clientSecret != null) {
           AppLogger.d('✅ Client Secret ricevuto');
-          return (clientSecret: clientSecret, paymentIntentId: paymentIntentId);
+          return (
+            clientSecret: clientSecret,
+            paymentIntentId: paymentIntentId,
+            errorCode: null,
+          );
         } else {
           AppLogger.d('⚠️ Client Secret non presente nella risposta');
           _reportPaymentFail(
@@ -393,6 +402,8 @@ class PagamentoService {
         }
       } else {
         AppLogger.d('❌ Errore HTTP ${response.statusCode}: ${response.body}');
+        final data = ResponseUtils.decodeJson(response);
+        final errorCode = data['code']?.toString();
         _reportPaymentFail(
           message: 'create-payment-intent fallito (HTTP ${response.statusCode})',
           paymentId: paymentId,
@@ -403,9 +414,14 @@ class PagamentoService {
               ? response.body.substring(0, 400)
               : response.body,
         );
+        return (
+          clientSecret: null,
+          paymentIntentId: null,
+          errorCode: errorCode,
+        );
       }
 
-      return null;
+      return (clientSecret: null, paymentIntentId: null, errorCode: null);
     } catch (e) {
       AppLogger.d('❌ Errore durante creazione Payment Intent: $e');
       _reportPaymentFail(
@@ -415,7 +431,11 @@ class PagamentoService {
         endpoint: '/create-payment-intent',
         detail: e,
       );
-      return null;
+      return (
+        clientSecret: null,
+        paymentIntentId: null,
+        errorCode: 'BANK_TRANSFER_CONNECTION_ERROR',
+      );
     }
   }
 
@@ -503,6 +523,7 @@ class PagamentoService {
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
           'success': true,
+          'code': 'BANK_TRANSFER_CONTABILE_OK',
           'message': data['message'] ?? 'Contabile caricata',
           'bank_transfer': data['bank_transfer'],
           'documento': data['documento'],
@@ -510,11 +531,42 @@ class PagamentoService {
       }
       return {
         'success': false,
+        'code': data['code']?.toString(),
         'message': data['message'] ?? 'Errore upload contabile (${response.statusCode})',
       };
     } catch (e) {
       AppLogger.d('❌ Errore upload contabile: $e');
-      return {'success': false, 'message': 'Errore di connessione: $e'};
+      return {
+        'success': false,
+        'code': 'BANK_TRANSFER_CONNECTION_ERROR',
+        'message': 'Errore di connessione: $e',
+      };
+    }
+  }
+
+  /// Mappa i codici errore bonifico alle chiavi l10n APP.
+  static String? bankTransferErrorL10nKey(String? code) {
+    switch (code) {
+      case 'BANK_TRANSFER_REQUIRED':
+        return 'bankTransferErrRequired';
+      case 'BANK_TRANSFER_NO_PRACTICE':
+        return 'bankTransferErrNoPractice';
+      case 'BANK_TRANSFER_NO_REQUEST':
+        return 'bankTransferErrNoRequest';
+      case 'BANK_TRANSFER_CANCELLED':
+        return 'bankTransferErrCancelled';
+      case 'BANK_TRANSFER_ALREADY_CONFIRMED':
+        return 'bankTransferErrAlreadyConfirmed';
+      case 'BANK_TRANSFER_FILE_MISSING':
+        return 'bankTransferErrFileMissing';
+      case 'BANK_TRANSFER_FILE_FORMAT':
+        return 'bankTransferErrFileFormat';
+      case 'BANK_TRANSFER_STORAGE_UNAVAILABLE':
+        return 'bankTransferErrStorage';
+      case 'BANK_TRANSFER_CONNECTION_ERROR':
+        return 'bankTransferErrConnection';
+      default:
+        return null;
     }
   }
 }

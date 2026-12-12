@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
 import 'package:wecoop_app/utils/app_logger.dart';
 import 'package:wecoop_app/utils/response_utils.dart';
 import 'secure_storage_service.dart';
@@ -467,6 +469,52 @@ class PagamentoService {
         detail: e,
       );
       return null;
+    }
+  }
+
+  /// Carica la contabile del bonifico (PDF/JPG/PNG).
+  /// POST /payment/{id}/contabile multipart field `file`.
+  static Future<Map<String, dynamic>> uploadContabile({
+    required int paymentId,
+    required File file,
+    int? bankTransferRequestId,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/payment/$paymentId/contabile');
+      AppLogger.d('📤 Upload contabile bonifico payment=$paymentId');
+
+      final response = await HttpClientService.sendMultipart(uri, () async {
+        final headers = await _getHeaders();
+        headers.remove('Content-Type');
+        final request = http.MultipartRequest('POST', uri);
+        headers.forEach((key, value) {
+          request.headers[key] = value;
+        });
+        request.files.add(await http.MultipartFile.fromPath('file', file.path));
+        if (bankTransferRequestId != null) {
+          request.fields['bank_transfer_request_id'] =
+              bankTransferRequestId.toString();
+        }
+        return request;
+      });
+
+      AppLogger.d('📥 POST /payment/$paymentId/contabile status: ${response.statusCode}');
+      final data = ResponseUtils.decodeJson(response);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'message': data['message'] ?? 'Contabile caricata',
+          'bank_transfer': data['bank_transfer'],
+          'documento': data['documento'],
+        };
+      }
+      return {
+        'success': false,
+        'message': data['message'] ?? 'Errore upload contabile (${response.statusCode})',
+      };
+    } catch (e) {
+      AppLogger.d('❌ Errore upload contabile: $e');
+      return {'success': false, 'message': 'Errore di connessione: $e'};
     }
   }
 }

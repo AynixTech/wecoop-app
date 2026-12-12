@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:wecoop_app/utils/app_logger.dart';
 import '../../theme/theme.dart';
 import 'package:flutter_stripe/flutter_stripe.dart' hide Card;
 import '../../models/pagamento_model.dart';
+import '../../models/bank_transfer_model.dart';
 import '../../services/pagamento_service.dart';
 import '../../services/app_localizations.dart';
 import '../../services/push_notification_service.dart';
@@ -34,6 +38,7 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
   /// Stripe ha addebitato ma la conferma BE non è ancora andata a buon fine.
   bool _chargePendingConfirm = false;
   String? _pendingConfirmTransactionId;
+  bool _uploadingContabile = false;
 
   @override
   void initState() {
@@ -671,8 +676,21 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
                                 ),
                               ),
 
-                            // Pulsanti pagamento (solo se pending e non in charge-pending)
-                            if (_pagamento!.isPending && !_chargePendingConfirm)
+                            // Bonifico: coordinate + upload contabile
+                            if (_pagamento!.isPending &&
+                                _pagamento!.isBankTransfer &&
+                                _pagamento!.bankTransfer != null)
+                              Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: _buildBankTransferPanel(
+                                  _pagamento!.bankTransfer!,
+                                ),
+                              ),
+
+                            // Pulsanti pagamento Stripe (solo se pending, non bonifico, non charge-pending)
+                            if (_pagamento!.isPending &&
+                                !_chargePendingConfirm &&
+                                !_pagamento!.isBankTransfer)
                               Padding(
                                 padding: const EdgeInsets.all(16.0),
                               child: Column(
@@ -866,6 +884,170 @@ class _PagamentoScreenState extends State<PagamentoScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildBankTransferPanel(BankTransferRequest bt) {
+    final snap = bt.bankSnapshot;
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n?.translate('bankTransferTitle') ?? 'Bonifico Bancario',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Stato: ${bt.statoReadable}',
+              style: TextStyle(
+                color: Colors.grey.shade800,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Importo da versare: € ${bt.importo.toStringAsFixed(2)}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n?.translate('bankCoordinates') ?? 'Coordinate bancarie:',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            _buildDetailRow('Beneficiario', snap.beneficiario),
+            _buildDetailRow('Banca', snap.istituto),
+            _buildCopyRow('IBAN', snap.iban),
+            _buildDetailRow('BIC/SWIFT', snap.bic),
+            _buildCopyRow(
+              l10n?.translate('paymentPurpose') ?? 'Causale',
+              bt.causale,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Una volta effettuato il bonifico, carica la contabile (PDF, JPG o PNG). Il pagamento sarà confermato dopo la verifica dell\'accredito.',
+              style: TextStyle(height: 1.4, color: Colors.grey.shade700),
+            ),
+            if (bt.contabileDocumentId != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.teal.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'Contabile già caricata. In attesa di verifica da parte di WECOOP.',
+                ),
+              ),
+            ],
+            if (bt.canUploadContabile) ...[
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _uploadingContabile
+                    ? null
+                    : () => _uploadContabile(bt),
+                icon: _uploadingContabile
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.upload_file),
+                label: Text(
+                  bt.contabileDocumentId != null
+                      ? 'Sostituisci contabile'
+                      : 'Carica contabile',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00897B),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCopyRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(label, style: TextStyle(color: Colors.grey.shade700)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Copia',
+            icon: const Icon(Icons.copy, size: 18),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: value));
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$label copiato')),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _uploadContabile(BankTransferRequest bt) async {
+    final pagamento = _pagamento;
+    if (pagamento == null || _uploadingContabile) return;
+
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+      withData: false,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final path = result.files.single.path;
+    if (path == null || path.isEmpty) {
+      _showErrorDialog('File non valido.');
+      return;
+    }
+
+    setState(() => _uploadingContabile = true);
+    try {
+      final res = await PagamentoService.uploadContabile(
+        paymentId: pagamento.id,
+        file: File(path),
+        bankTransferRequestId: bt.id,
+      );
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Contabile caricata. Il pagamento sarà confermato dopo la verifica.',
+            ),
+          ),
+        );
+        await _loadPagamento();
+      } else {
+        _showErrorDialog(
+          res['message']?.toString() ?? 'Errore nel caricamento della contabile.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingContabile = false);
+    }
   }
 
   Widget _buildPaymentButton({

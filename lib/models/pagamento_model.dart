@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/app_localizations.dart';
+import 'bank_transfer_model.dart';
 
 class Pagamento {
   final int id;
@@ -16,6 +17,8 @@ class Pagamento {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final DateTime? paidAt;
+  final String? modalitaRichiesta; // 'stripe' | 'bonifico'
+  final BankTransferRequest? bankTransfer;
 
   Pagamento({
     required this.id,
@@ -32,6 +35,8 @@ class Pagamento {
     required this.createdAt,
     this.updatedAt,
     this.paidAt,
+    this.modalitaRichiesta,
+    this.bankTransfer,
   });
 
   factory Pagamento.fromJson(Map<String, dynamic> json) {
@@ -56,6 +61,12 @@ class Pagamento {
       return DateTime.tryParse(value.toString());
     }
 
+    BankTransferRequest? bt;
+    final rawBt = json['bank_transfer'];
+    if (rawBt is Map<String, dynamic>) {
+      bt = BankTransferRequest.fromJson(rawBt);
+    }
+
     return Pagamento(
       id: parseInt(json['id']),
       richiestaId: parseInt(json['richiesta_id']),
@@ -71,6 +82,8 @@ class Pagamento {
       createdAt: parseDate(json['created_at']) ?? DateTime.now(),
       updatedAt: parseDate(json['updated_at']),
       paidAt: parseDate(json['paid_at']),
+      modalitaRichiesta: json['modalita_richiesta']?.toString(),
+      bankTransfer: bt,
     );
   }
 
@@ -90,8 +103,13 @@ class Pagamento {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'paid_at': paidAt?.toIso8601String(),
+      'modalita_richiesta': modalitaRichiesta,
     };
   }
+
+  bool get isBankTransfer =>
+      bankTransfer != null ||
+      (modalitaRichiesta?.toLowerCase() == 'bonifico');
 
   bool get isPending {
     final s = stato.toLowerCase();
